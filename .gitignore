@@ -1,8 +1,8 @@
 # Sensitive / non-public data — never commit real data or artifacts
 data/**
 !data/sample/
+data/sample/*
 !data/sample/.gitkeep
-!data/sample/**
 
 *.pkl
 *.safetensors

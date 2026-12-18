@@ -40,6 +40,7 @@ configs/example.yaml            Example config (generic paths only)
 src/timesfm_da/
   config.py                     Config dataclass + YAML loader
   data/schema.py                Public column definitions
+  data/loader.py                CSV dataset loader + validation
   data/synthetic.py             Deterministic synthetic dataset generator
   features/weather.py           PV/wind capacity factors + 11 x 96 weather block
   features/physical.py          16 x (ctx+1)*96 covariate assembly
@@ -53,9 +54,10 @@ src/timesfm_da/
   pipelines/backtest.py         Walk-forward synthetic backtest runner
 scripts/
   make_synthetic_data.py        Generate synthetic sample CSV files
-  run_example.py                Run one synthetic forecast demo
+  run_example.py                Run one in-memory synthetic forecast demo
+  run_from_csv.py               Load CSV data dir and run one forecast
   run_backtest.py               Run a synthetic walk-forward demo
-docs/                           Method, feature, schema, and leakage notes
+docs/                           Method, feature, schema, usage, and leakage notes
 tests/                          Unit and pipeline tests using synthetic data
 ```
 
@@ -67,11 +69,29 @@ source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
 
-python scripts/make_synthetic_data.py --days 120
+python scripts/make_synthetic_data.py --days 120 --out data/sample
 python scripts/run_example.py --days 120
+python scripts/run_from_csv.py --data-dir data/sample --lag 1
 python scripts/run_backtest.py --days 120 --backtest-days 10 --lag 3
 pytest
 ```
+
+## Input / output and required data
+
+For the complete baseline pipeline you need four CSV files: `prices.csv`,
+`weather.csv`, `boundaries.csv`, and `coal_calendar.csv`. Every date must have
+exactly 96 slots (`0..95`). `load_dataset_from_csv()` validates these invariants
+and builds derived boundary fields (`renewable`, `baseload`, `space`).
+
+- **Input to a sequence backend**: `context` shape `(ctx_days * 96,)` plus
+  optional `covariates` shape `(16, (ctx_days + 1) * 96)` (or `None` in fallback).
+- **Output from a backend**: `point` shape `(96,)` and `quantiles` shape `(96, 9)`.
+- **Output from `run_forecast`**: `pred_96`, `lo_96`, `hi_96`, `pred_24`,
+  `lo_24`, `hi_24`, `channel`, `notes`, `calibration_days`, `bias_delta_96`,
+  `features_used`, and related metadata.
+
+See `docs/usage_guide.md` (English) / `docs/usage_guide.zh-CN.md` (中文) and
+`docs/data_schema.md` for the complete contract and examples.
 
 The default backend is a deterministic synthetic backend. It exists to make the
 pipeline runnable and testable without redistributing model weights; the synthetic
@@ -119,7 +139,8 @@ current public generation metadata, and controls.
 - Calibration residual samples and bias correction use settled historical days only.
 - Missing history is never filled with future values.
 
-See `docs/leakage_and_eval.md` and `docs/feature_engineering.md` for details.
+See `docs/leakage_and_eval.md`, `docs/feature_engineering.md`, and
+`docs/usage_guide.md` (or `docs/usage_guide.zh-CN.md`) for details.
 
 ## License
 

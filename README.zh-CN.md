@@ -29,6 +29,7 @@ configs/example.yaml            示例配置（仅通用路径）
 src/timesfm_da/
   config.py                     配置数据类 + YAML 加载器
   data/schema.py                公开字段定义
+  data/loader.py                CSV 数据加载与校验
   data/synthetic.py             确定性合成数据集生成器
   features/weather.py           光伏/风电容量因子 + 11 x 96 气象特征块
   features/physical.py          16 x (ctx+1)*96 协变量组装
@@ -42,9 +43,10 @@ src/timesfm_da/
   pipelines/backtest.py         合成数据 walk-forward 回测运行器
 scripts/
   make_synthetic_data.py        生成合成样例 CSV
-  run_example.py                运行单日合成预测 demo
+  run_example.py                运行内存合成预测 demo
+  run_from_csv.py               读取 CSV 数据目录并运行单日预测
   run_backtest.py               运行合成 walk-forward 回测 demo
-docs/                           方法、特征、schema 与泄漏说明
+docs/                           方法、特征、schema、使用说明与泄漏说明
 tests/                          使用合成数据的单元与 pipeline 测试
 ```
 
@@ -56,11 +58,29 @@ source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
 
-python scripts/make_synthetic_data.py --days 120
+python scripts/make_synthetic_data.py --days 120 --out data/sample
 python scripts/run_example.py --days 120
+python scripts/run_from_csv.py --data-dir data/sample --lag 1
 python scripts/run_backtest.py --days 120 --backtest-days 10 --lag 3
 pytest
 ```
+
+## 输入输出与所需数据
+
+完整基线 pipeline 需要 4 个 CSV 文件：`prices.csv`、`weather.csv`、
+`boundaries.csv`、`coal_calendar.csv`。每天必须恰好有 96 个时段（`0..95`）。
+`load_dataset_from_csv()` 会校验这些约束，并自动派生 `renewable`、`baseload`、
+`space` 边界字段。
+
+- **序列后端输入**：`context` 形状 `(ctx_days * 96,)`，以及可选的
+  `covariates` 形状 `(16, (ctx_days + 1) * 96)`（fallback 时为 `None`）。
+- **序列后端输出**：`point` 形状 `(96,)`，`quantiles` 形状 `(96, 9)`。
+- **`run_forecast` 输出**：`pred_96`、`lo_96`、`hi_96`、`pred_24`、
+  `lo_24`、`hi_24`、`channel`、`notes`、`calibration_days`、`bias_delta_96`、
+  `features_used` 等。
+
+完整契约与示例见 `docs/usage_guide.zh-CN.md`（英文版：`docs/usage_guide.md`）
+和 `docs/data_schema.md`。
 
 默认后端是确定性合成后端，用于在不分发模型权重的情况下让 pipeline 可运行、可测试；合成数据的指标仅作示意，**不代表真实市场表现**。
 
@@ -104,7 +124,8 @@ class MyBackend:
 - 校准残差样本与偏差纠正仅使用已出清历史日。
 - 缺失历史不得用未来值填充。
 
-详见 `docs/leakage_and_eval.md` 和 `docs/feature_engineering.md`（英文文档）。
+详见 `docs/leakage_and_eval.md`、`docs/feature_engineering.md` 和
+`docs/usage_guide.zh-CN.md`（英文版 `docs/usage_guide.md`）。
 
 ## 许可证
 

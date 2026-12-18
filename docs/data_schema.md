@@ -45,7 +45,14 @@ All values are MW per slot:
 | coal_price | float | fuel-price proxy |
 | day_type | int | 0 workday / 1 weekend baseline |
 
-## 5. Row/column conventions
+## 5. Loading
+
+Use `timesfm_da.data.loader.load_dataset_from_csv(data_dir)` to load these four
+CSV files into the in-memory dataset container. The loader validates required
+columns, date alignment, and exactly 96 slots per day, and derives
+`renewable`, `baseload`, and `space` if not supplied.
+
+## 6. Row/column conventions
 
 - Every day has exactly 96 slots in chronological order.
 - Target price is 96 numeric values with no missing values in the baseline demo.
