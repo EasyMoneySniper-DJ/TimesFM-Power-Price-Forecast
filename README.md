@@ -100,6 +100,13 @@ Any backend must return:
 The framework does not ship TimesFM weights. See **License / upstream notice**
 below before choosing a backend.
 
+## Public release policy
+
+This public repository is a sanitized downstream mirror and is intentionally
+kept **one model generation behind** the private production model. Production
+generation `N` stays private; public releases publish at most generation `N - 1`.
+See `docs/release_policy.md` for the release checklist and controls.
+
 ## Data and leakage rules
 
 - Historical price context and covariates are strictly truncated at `as_of`.
@@ -127,5 +134,10 @@ weights** used during research are distributed under the separate
 `timesfm-non-commercial-license-v1.0` (non-commercial / non-production use;
 redistribution of the model or derivatives is restricted). This repository
 **does not include or redistribute TimesFM 3.0 weights**.
+
+## Acknowledgements
+
+Thanks to **DeepSeek** and **Gemini** for their assistance and inspiration in the
+research, engineering, and documentation of this project.
 
 Copyright (c) 2026 EasyMoneySniper-DJ.

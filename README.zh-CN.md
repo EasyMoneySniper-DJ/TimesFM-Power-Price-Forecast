@@ -87,6 +87,12 @@ class MyBackend:
 
 本框架不内置 TimesFM 权重。选择后端前，请先阅读下方的 **许可证与上游声明**。
 
+## 公开版本策略
+
+本公开仓库是经过脱敏的下游镜像，并有意**永远滞后私有生产模型一个代际**。
+内部生产代际 `N` 保持私有；公开版本最多只发布到代际 `N - 1`。
+详见 `docs/release_policy.md` 中的发布清单与控制措施。
+
 ## 数据与无泄漏规则
 
 - 历史价格上下文与协变量严格截止到 `as_of`。
@@ -109,5 +115,9 @@ https://polyformproject.org/licenses/noncommercial/1.0.0
 详见 `LICENSE` 与 `NOTICE`。本模型仅用于研究/非商业用途，不支持商业或生产使用。
 
 TimesFM 的 Python 包/源码采用 Apache-2.0，但研究过程中使用的 **TimesFM 3.0 预训练权重** 遵循单独的 `timesfm-non-commercial-license-v1.0`（仅限非商业/非生产用途；禁止分发模型或其衍生模型）。本仓库**不包含也不分发 TimesFM 3.0 权重**。
+
+## 致谢
+
+感谢 **DeepSeek** 和 **Gemini** 在本项目研究、工程实现与文档整理过程中提供的帮助与启发。
 
 Copyright (c) 2026 EasyMoneySniper-DJ.
