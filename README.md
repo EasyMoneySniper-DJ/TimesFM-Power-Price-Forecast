@@ -29,7 +29,7 @@ flowchart LR
     W[weather.csv<br/>6 variables x 96] --> WX[11 weather features<br/>capacity factors + ramps]
     B[boundaries.csv<br/>6 raw components] --> DER[derived boundaries<br/>renewable / baseload / space]
     C[coal_calendar.csv] --> DER
-    WX --> COV[16 x (ctx_days+1) x 96<br/>covariates]
+    WX --> COV["16 x (ctx_days+1) x 96<br/>covariates"]
     DER --> COV
     COV --> ROUTE{channel router}
     ROUTE -->|official D-1| BE[ForecastBackend<br/>synthetic demo or licensed backend]

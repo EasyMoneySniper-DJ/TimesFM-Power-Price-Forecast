@@ -18,7 +18,7 @@ flowchart LR
     W[weather.csv<br/>6 个气象变量 x 96] --> WX[11 维气象特征<br/>容量因子 + 爬坡]
     B[boundaries.csv<br/>6 个原始边界分量] --> DER[派生边界<br/>renewable / baseload / space]
     C[coal_calendar.csv] --> DER
-    WX --> COV[16 x (ctx_days+1) x 96<br/>协变量矩阵]
+    WX --> COV["16 x (ctx_days+1) x 96<br/>协变量矩阵"]
     DER --> COV
     COV --> ROUTE{通道路由}
     ROUTE -->|official D-1| BE[ForecastBackend<br/>合成 demo 或许可兼容后端]
