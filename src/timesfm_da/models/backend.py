@@ -58,11 +58,13 @@ class SyntheticBackend:
                 target = cov[:, -horizon:]
                 load_gw, space_gw, renew_gw, baseload_gw = target[11:15]
                 coal_scaled = target[15]
+                # Deterministic demo formula matching the synthetic generator's
+                # driver structure (not a real-market price model).
                 model_price = (
-                    180.0 + 10.0 * load_gw + 18.0 * space_gw
-                    - 6.0 * renew_gw + 4.0 * baseload_gw + 0.8 * coal_scaled
+                    260.0 + 12.0 * load_gw + 28.0 * space_gw
+                    - 18.0 * renew_gw + 15.0 * coal_scaled
                 )
-                point = 0.45 * base + 0.55 * model_price
+                point = model_price
             else:
                 point = np.full(horizon, base, dtype=float)
         else:

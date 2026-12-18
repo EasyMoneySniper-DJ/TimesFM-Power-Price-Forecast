@@ -44,6 +44,25 @@ flowchart LR
 
 In short: **4 CSV inputs -> 11/16 feature tensor -> channel router -> backend -> calibration -> bias correction -> 96-slot forecast + interval**. For the hands-on version see `docs/usage_guide.md`.
 
+## Demo evaluation (synthetic only)
+
+![Synthetic demo evaluation](docs/assets/synthetic_backtest_demo.png)
+
+A 20-day synthetic walk-forward demo (last-20 days, calibration window 20):
+
+| Setting | Channel | MAE | MAPE | ±10 hit rate | 80% interval coverage |
+|---|---|---:|---:|---:|---:|
+| lag=1 | official | 14.55 | 2.64% | 42.60% | 79.69% |
+| lag=3 | synthetic | 15.70 | 2.83% | 39.90% | 75.62% |
+
+> **Synthetic demo only — not real-market performance.** The public baseline uses
+> synthetic data and a deterministic SyntheticBackend; these numbers validate
+> the pipeline and evaluation plumbing, not production model accuracy. Private
+> production results and the latest model generation are not published.
+>
+> Regenerate with `python scripts/make_demo_report.py`. Details:
+> `docs/synthetic_demo.md` (English) / `docs/synthetic_demo.zh-CN.md` (中文).
+
 ## Model composition
 
 | Layer | Role |

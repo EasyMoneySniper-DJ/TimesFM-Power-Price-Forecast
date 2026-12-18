@@ -34,6 +34,24 @@ flowchart LR
 一句话流程：**4 个 CSV 输入 -> 11/16 维特征张量 -> 通道路由 -> 预测后端 -> 区间校准 -> 偏差纠正 -> 96 时段预测与区间**。
 具体操作见 `docs/usage_guide.zh-CN.md`。
 
+## 合成数据 Demo 评估（仅示意）
+
+![合成数据 Demo 评估](docs/assets/synthetic_backtest_demo.png)
+
+最近 20 个合成日的 walk-forward demo（校准窗 20）：
+
+| 设置 | 通道 | MAE | MAPE | ±10 合格率 | 80% 区间覆盖率 |
+|---|---|---:|---:|---:|---:|
+| lag=1 | official | 14.55 | 2.64% | 42.60% | 79.69% |
+| lag=3 | synthetic | 15.70 | 2.83% | 39.90% | 75.62% |
+
+> **仅合成数据 Demo，不代表真实市场表现。** 公开基线使用合成数据和确定性
+> SyntheticBackend，这些数值仅验证 pipeline 与评估链路，不是生产模型准确率。
+> 私有生产结果与最新模型代际不公开。
+>
+> 可用 `python scripts/make_demo_report.py` 重新生成。详细说明见
+> `docs/synthetic_demo.zh-CN.md`（英文版 `docs/synthetic_demo.md`）。
+
 ## 模型组合
 
 | 层级 | 作用 |
