@@ -1,5 +1,7 @@
 # TimesFM Day-Ahead Price Forecast
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A model-agnostic, reproducible framework for 96-slot day-ahead electricity price
 forecasting. It combines a sequence-forecast backend (designed for TimesFM-style
 models) with weather-derived features, physical boundary extrapolation, channel
