@@ -21,6 +21,29 @@ routing, quantile calibration, and conservative post-processing.
 > commercial/production use requires replacing the restricted backend/weights with
 > a license-compatible implementation and obtaining any necessary authorization.
 
+## Quick visual
+
+```mermaid
+flowchart LR
+    P[prices.csv<br/>history] --> CTX[context<br/>ctx_days x 96]
+    W[weather.csv<br/>6 variables x 96] --> WX[11 weather features<br/>capacity factors + ramps]
+    B[boundaries.csv<br/>6 raw components] --> DER[derived boundaries<br/>renewable / baseload / space]
+    C[coal_calendar.csv] --> DER
+    WX --> COV[16 x (ctx_days+1) x 96<br/>covariates]
+    DER --> COV
+    COV --> ROUTE{channel router}
+    ROUTE -->|official D-1| BE[ForecastBackend<br/>synthetic demo or licensed backend]
+    ROUTE -->|synthetic D+k| BE
+    ROUTE -->|fallback| BE
+    CTX --> BE
+    BE --> RAW[96-slot point + 9 quantiles]
+    RAW --> CAL[rolling quantile calibration]
+    CAL --> BIAS[segment bias correction]
+    BIAS --> OUT[96-slot point + interval<br/>24-hour display]
+```
+
+In short: **4 CSV inputs -> 11/16 feature tensor -> channel router -> backend -> calibration -> bias correction -> 96-slot forecast + interval**. For the hands-on version see `docs/usage_guide.md`.
+
 ## Model composition
 
 | Layer | Role |

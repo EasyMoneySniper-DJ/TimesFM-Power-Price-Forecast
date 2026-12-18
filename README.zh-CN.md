@@ -10,6 +10,30 @@
 >
 > 本模型由作者独立开发。TimesFM 3.0 仅用于研究分析，遵循其非商业许可证。**发布的模型、方法论、示例、文档及输出仅用于研究与非商业评估，不支持也不适用于商业或生产用途。** 不提供商业支持、任何保证或生产级 SLA。任何商业/生产用途都需要将受限后端/权重替换为许可证兼容的实现，并自行取得必要的授权。
 
+## 一图流快速理解
+
+```mermaid
+flowchart LR
+    P[prices.csv<br/>历史价格] --> CTX[context<br/>ctx_days x 96]
+    W[weather.csv<br/>6 个气象变量 x 96] --> WX[11 维气象特征<br/>容量因子 + 爬坡]
+    B[boundaries.csv<br/>6 个原始边界分量] --> DER[派生边界<br/>renewable / baseload / space]
+    C[coal_calendar.csv] --> DER
+    WX --> COV[16 x (ctx_days+1) x 96<br/>协变量矩阵]
+    DER --> COV
+    COV --> ROUTE{通道路由}
+    ROUTE -->|official D-1| BE[ForecastBackend<br/>合成 demo 或许可兼容后端]
+    ROUTE -->|synthetic D+k| BE
+    ROUTE -->|fallback| BE
+    CTX --> BE
+    BE --> RAW[96 时段点预测 + 9 分位]
+    RAW --> CAL[滚动分位区间校准]
+    CAL --> BIAS[分时段偏差纠正]
+    BIAS --> OUT[96 时段点预测 + 区间<br/>24 小时展示]
+```
+
+一句话流程：**4 个 CSV 输入 -> 11/16 维特征张量 -> 通道路由 -> 预测后端 -> 区间校准 -> 偏差纠正 -> 96 时段预测与区间**。
+具体操作见 `docs/usage_guide.zh-CN.md`。
+
 ## 模型组合
 
 | 层级 | 作用 |
