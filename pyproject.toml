@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "timesfm-da-price-forecast"
+version = "0.1.0"
+description = "Day-ahead electricity price forecasting framework based on TimesFM 3.0 and physical boundary extrapolation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "PolyForm Noncommercial License 1.0.0" }
+dependencies = [
+    "numpy",
+    "pandas",
+    "lightgbm",
+    "scikit-learn",
+    "python-holidays",
+    "pyyaml",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

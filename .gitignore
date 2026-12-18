@@ -1,0 +1,43 @@
+# Sensitive / non-public data — never commit real data or artifacts
+data/**
+!data/sample/
+!data/sample/.gitkeep
+!data/sample/**
+
+*.pkl
+*.safetensors
+*.parquet
+*.xlsx
+*.xls
+*.numbers
+*.model
+
+# Credentials and environment
+.env
+.env.*
+*credential*
+*secret*
+*webhook*
+*api_key*
+*.pem
+*.key
+
+# Local runtime / caches / logs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.log
+.DS_Store
+.sync_backups/
+.planning/
+.console_logs/
+
+# Internal / legacy artifacts
+dist/
+build/
+*.egg-info/
+node_modules/

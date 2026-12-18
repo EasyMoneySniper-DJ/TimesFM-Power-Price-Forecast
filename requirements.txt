@@ -1,0 +1,11 @@
+# Minimal dependencies; versions to be locked after extraction.
+numpy
+pandas
+lightgbm
+scikit-learn
+python-holidays
+pyyaml
+
+# TimesFM: follow the official installation instructions and verify checkpoint/license terms.
+# TimesFM checkpoint files are NOT committed to this repository.
+# timesfm

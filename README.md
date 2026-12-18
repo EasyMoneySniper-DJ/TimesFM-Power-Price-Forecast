@@ -1,0 +1,129 @@
+# TimesFM Day-Ahead Price Forecast
+
+A model-agnostic, reproducible framework for 96-slot day-ahead electricity price
+forecasting. It combines a sequence-forecast backend (designed for TimesFM-style
+models) with weather-derived features, physical boundary extrapolation, channel
+routing, quantile calibration, and conservative post-processing.
+
+> **Status**: clean public baseline. The shipped demo uses a deterministic synthetic
+> backend and synthetic data only. No real market data, customer data, credentials,
+> or pretrained model weights are included.
+>
+> ## Model Usage Notice — Research Use Only / Non-Commercial
+>
+> This model is independently developed by the author. TimesFM 3.0 was used only
+> for research and analysis under its non-commercial license. **The released model,
+> methodology, examples, and outputs are provided for research and non-commercial
+> evaluation only and are NOT intended or supported for commercial or production
+> use.** No commercial support, warranty, or production SLA is provided. Any
+> commercial/production use requires replacing the restricted backend/weights with
+> a license-compatible implementation and obtaining any necessary authorization.
+
+## Model composition
+
+| Layer | Role |
+|---|---|
+| Sequence backend | `ForecastBackend` protocol; default `SyntheticBackend` for demos/tests. Plug in a license-compatible TimesFM-style backend. |
+| Weather features | 11 x 96 features: wind, GHI, temperature, precipitation, humidity, cloud cover, PV/wind capacity factors, GHI/wind ramps, day type. |
+| Physical boundaries | Load, wind, solar, import, coal/gas, storage -> renewable, baseload, bidding space. |
+| Boundary extrapolator | Optional LightGBM models for load/wind/solar + recent-median rules for import/coal-gas/storage. |
+| Channel router | `official` (D-1 disclosure when available) -> `synthetic` (D+k extrapolated boundaries) -> `fallback` (weather-only). |
+| Quantile calibration | Rolling empirical half-width scaling using settled history no later than `as_of`. |
+| Bias correction | Segment-level median residual correction with deadzone, same-sign confirmation, shrinkage, and clipping. |
+
+## Repository layout
+
+```text
+configs/example.yaml            Example config (generic paths only)
+src/timesfm_da/
+  config.py                     Config dataclass + YAML loader
+  data/schema.py                Public column definitions
+  data/synthetic.py             Deterministic synthetic dataset generator
+  features/weather.py           PV/wind capacity factors + 11 x 96 weather block
+  features/physical.py          16 x (ctx+1)*96 covariate assembly
+  models/backend.py             ForecastBackend protocol + SyntheticBackend
+  models/boundary_lgbm.py       Optional LightGBM + rule-based boundary extrapolator
+  models/channel_router.py      Official / synthetic / fallback channel selector
+  models/calibration.py         Rolling quantile interval calibration
+  models/bias_correction.py     Segment-level residual bias correction
+  evaluation/metrics.py         MAE / MAPE / hit rate / interval coverage
+  pipelines/forecast_da.py      End-to-end leak-free forecast pipeline
+  pipelines/backtest.py         Walk-forward synthetic backtest runner
+scripts/
+  make_synthetic_data.py        Generate synthetic sample CSV files
+  run_example.py                Run one synthetic forecast demo
+  run_backtest.py               Run a synthetic walk-forward demo
+docs/                           Method, feature, schema, and leakage notes
+tests/                          Unit and pipeline tests using synthetic data
+```
+
+## Quick start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+
+python scripts/make_synthetic_data.py --days 120
+python scripts/run_example.py --days 120
+python scripts/run_backtest.py --days 120 --backtest-days 10 --lag 3
+pytest
+```
+
+The default backend is a deterministic synthetic backend. It exists to make the
+pipeline runnable and testable without redistributing model weights; the synthetic
+metrics are illustrative only and are **not** real-market performance claims.
+
+## Plugging a sequence backend
+
+```python
+import numpy as np
+from timesfm_da.models.backend import ForecastBackend
+
+class MyBackend:
+    def predict(self, context: np.ndarray, covariates: np.ndarray | None = None,
+                horizon: int = 96):
+        # context: flattened historical 96-slot prices
+        # covariates: (16, (ctx_days + 1) * 96) or None
+        point = np.full(horizon, 300.0, dtype=float)
+        quantiles = np.tile(point[:, None], (1, 9))
+        return point, quantiles
+```
+
+Any backend must return:
+- point forecast: shape `(96,)`
+- quantile forecast: shape `(96, 9)` for levels `[0.1, ..., 0.9]`
+
+The framework does not ship TimesFM weights. See **License / upstream notice**
+below before choosing a backend.
+
+## Data and leakage rules
+
+- Historical price context and covariates are strictly truncated at `as_of`.
+- Target-day inputs must be available at the forecast origin:
+  - D-1 official disclosure channel: only when official target-day disclosure is available;
+  - D+k synthetic channel: boundary extrapolation uses history `<= as_of` and target-day forecast weather;
+  - fallback channel: weather-only features.
+- Fuel prices forward-fill only observations `<= as_of`.
+- Calibration residual samples and bias correction use settled historical days only.
+- Missing history is never filled with future values.
+
+See `docs/leakage_and_eval.md` and `docs/feature_engineering.md` for details.
+
+## License
+
+This repository and released model are licensed under the
+**PolyForm Noncommercial License 1.0.0**:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+See `LICENSE` and `NOTICE`. The model is **research-only / non-commercial** and
+is not intended or supported for commercial or production use.
+
+The TimesFM Python package/source is Apache-2.0, but the **TimesFM 3.0 pretrained
+weights** used during research are distributed under the separate
+`timesfm-non-commercial-license-v1.0` (non-commercial / non-production use;
+redistribution of the model or derivatives is restricted). This repository
+**does not include or redistribute TimesFM 3.0 weights**.
+
+Copyright (c) 2026 EasyMoneySniper-DJ.

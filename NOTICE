@@ -1,0 +1,29 @@
+TimesFM Day-Ahead Price Forecast
+Copyright (c) 2026 EasyMoneySniper-DJ. All rights reserved.
+Required Notice: Copyright (c) 2026 EasyMoneySniper-DJ.
+
+License: PolyForm Noncommercial License 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Research Use Only — Non-Commercial Notice
+
+This model and repository are independently developed by the author.
+TimesFM 3.0 was used only for research and analysis under the
+TimesFM Non-Commercial License v1.0.
+
+The released model, methodology, examples, documentation, and outputs are
+provided strictly for research and non-commercial evaluation. They are NOT
+intended or supported for commercial use, production deployment, revenue
+generation, or commercial decision-making.
+
+No commercial support, warranty, service-level commitment, or production
+readiness is provided. If you intend to use any part of this work for a
+commercial or production purpose, you must independently:
+  - verify all upstream license terms;
+  - obtain any required commercial license or authorized cloud service;
+  - replace restricted model backends/weights with license-compatible
+    implementations; and
+  - obtain permission from the copyright owner.
+
+TimesFM 3.0 pretrained weights are NOT included or redistributed in this
+repository.
