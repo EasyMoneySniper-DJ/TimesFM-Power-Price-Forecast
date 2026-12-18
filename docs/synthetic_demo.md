@@ -2,8 +2,12 @@
 
 > **Important: synthetic data only.** The figure and numbers below are produced
 > by the deterministic `SyntheticBackend` on the synthetic generator dataset.
-> They demonstrate the public baseline pipeline and evaluation plumbing; they
-> are **not real-market performance** and are not production model results.
+> The synthetic generator uses independent formulas and a fixed RNG seed; it does
+> not sample, copy, or transform real observations, customer records, or
+> production parameters. The synthetic values therefore cannot be inverted to
+> recover real data. They demonstrate the public baseline pipeline and evaluation
+> plumbing; they are **not real-market performance** and are not production
+> model results.
 
 ![Synthetic demo evaluation](assets/synthetic_backtest_demo.png)
 
