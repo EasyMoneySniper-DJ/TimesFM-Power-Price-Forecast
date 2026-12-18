@@ -60,8 +60,8 @@ flowchart LR
 > 环境要求：Python 3.10+，支持 macOS / Linux / Windows。
 
 ```bash
-git clone https://github.com/EasyMoneySniper-DJ/TimesFM-powerprice-forecast.git
-cd TimesFM-powerprice-forecast
+git clone https://github.com/EasyMoneySniper-DJ/TimesFM-Power-Price-Forecast.git
+cd TimesFM-Power-Price-Forecast
 
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate

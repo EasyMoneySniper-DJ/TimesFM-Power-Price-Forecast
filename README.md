@@ -67,8 +67,8 @@ bias correction → 96-slot forecast + interval.**
 > Requirements: Python 3.10+ on macOS, Linux, or Windows.
 
 ```bash
-git clone https://github.com/EasyMoneySniper-DJ/TimesFM-powerprice-forecast.git
-cd TimesFM-powerprice-forecast
+git clone https://github.com/EasyMoneySniper-DJ/TimesFM-Power-Price-Forecast.git
+cd TimesFM-Power-Price-Forecast
 
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
