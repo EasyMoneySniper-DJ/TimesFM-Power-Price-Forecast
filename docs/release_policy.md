@@ -22,12 +22,19 @@ The current public baseline is a model-agnostic reference implementation with a
 synthetic demo backend. It does not contain production weights, private data, or
 the latest internally tuned model.
 
+Generation metadata is recorded in `PUBLIC_RELEASE.json`. The current public
+baseline is generation `0`; every future public candidate must satisfy:
+
+```text
+public_generation <= internal_production_generation - 1
+```
+
 ### Release checklist
 
 Before updating the public repository:
 
 1. Confirm the public candidate is at least one generation behind the current
-   internal production generation.
+   internal production generation (update `PUBLIC_RELEASE.json` accordingly).
 2. Confirm no production weights, checkpoints, data files, customer identifiers,
    credentials, or internal paths are included.
 3. Replace restricted model backends with a license-compatible or synthetic

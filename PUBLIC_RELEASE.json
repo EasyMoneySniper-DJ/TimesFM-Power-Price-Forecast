@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "public_generation": 0,
+  "policy": "one_generation_lag",
+  "status": "sanitized_public_baseline",
+  "model_backend": "synthetic_model_agnostic",
+  "contains_production_weights": false,
+  "contains_real_data": false,
+  "contains_latest_production_features": false,
+  "copyright_holder": "EasyMoneySniper-DJ",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "updated": "2026-12-18"
+}

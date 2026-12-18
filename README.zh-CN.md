@@ -91,7 +91,7 @@ class MyBackend:
 
 本公开仓库是经过脱敏的下游镜像，并有意**永远滞后私有生产模型一个代际**。
 内部生产代际 `N` 保持私有；公开版本最多只发布到代际 `N - 1`。
-详见 `docs/release_policy.md` 中的发布清单与控制措施。
+详见 `docs/release_policy.md` 与 `PUBLIC_RELEASE.json` 中的发布策略、当前公开代际元数据与控制措施。
 
 ## 数据与无泄漏规则
 

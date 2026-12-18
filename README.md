@@ -105,7 +105,8 @@ below before choosing a backend.
 This public repository is a sanitized downstream mirror and is intentionally
 kept **one model generation behind** the private production model. Production
 generation `N` stays private; public releases publish at most generation `N - 1`.
-See `docs/release_policy.md` for the release checklist and controls.
+See `docs/release_policy.md` and `PUBLIC_RELEASE.json` for the release policy,
+current public generation metadata, and controls.
 
 ## Data and leakage rules
 
